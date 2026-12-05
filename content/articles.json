@@ -40,21 +40,673 @@
       }
     ],
     "examples": [
-      { "conversion": "snake-case", "input": "customerId", "output": "customer_id" },
-      { "conversion": "snake-case", "input": "HTTPServer", "output": "http_server" },
-      { "conversion": "snake-case", "input": "version2Value", "output": "version2_value" },
-      { "conversion": "camel-case", "input": "customer_id", "output": "customerId" },
-      { "conversion": "pascal-case", "input": "HTTP_server", "output": "HttpServer" },
-      { "conversion": "constant-case", "input": "apiResponse", "output": "API_RESPONSE" },
-      { "conversion": "snake-case", "input": "XMLHTTP", "output": "xmlhttp" },
-      { "conversion": "snake-case", "input": "XML HTTP", "output": "xml_http" },
-      { "conversion": "snake-case", "input": "123Name", "output": "123_name" },
-      { "conversion": "snake-case", "input": "caféName", "output": "caf_name" },
-      { "conversion": "snake-case", "input": "中文", "output": "" }
+      {
+        "conversion": "snake-case",
+        "input": "customerId",
+        "output": "customer_id"
+      },
+      {
+        "conversion": "snake-case",
+        "input": "HTTPServer",
+        "output": "http_server"
+      },
+      {
+        "conversion": "snake-case",
+        "input": "version2Value",
+        "output": "version2_value"
+      },
+      {
+        "conversion": "camel-case",
+        "input": "customer_id",
+        "output": "customerId"
+      },
+      {
+        "conversion": "pascal-case",
+        "input": "HTTP_server",
+        "output": "HttpServer"
+      },
+      {
+        "conversion": "constant-case",
+        "input": "apiResponse",
+        "output": "API_RESPONSE"
+      },
+      {
+        "conversion": "snake-case",
+        "input": "XMLHTTP",
+        "output": "xmlhttp"
+      },
+      {
+        "conversion": "snake-case",
+        "input": "XML HTTP",
+        "output": "xml_http"
+      },
+      {
+        "conversion": "snake-case",
+        "input": "123Name",
+        "output": "123_name"
+      },
+      {
+        "conversion": "snake-case",
+        "input": "caféName",
+        "output": "caf_name"
+      },
+      {
+        "conversion": "snake-case",
+        "input": "中文",
+        "output": ""
+      }
     ],
     "sources": [
-      { "title": "Python PEP 8: function and variable names", "url": "https://peps.python.org/pep-0008/#function-and-variable-names", "accessedAt": "2026-09-07", "supports": "Python's lowercase-and-underscore naming recommendation; project consistency matters." },
-      { "title": "Python language reference: identifiers and keywords", "url": "https://docs.python.org/3/reference/lexical_analysis.html#identifiers", "accessedAt": "2026-09-07", "supports": "Identifier syntax, Unicode support and reserved keywords are separate from naming style." }
+      {
+        "title": "Python PEP 8: function and variable names",
+        "url": "https://peps.python.org/pep-0008/#function-and-variable-names",
+        "accessedAt": "2026-09-07",
+        "supports": "Python's lowercase-and-underscore naming recommendation; project consistency matters."
+      },
+      {
+        "title": "Python language reference: identifiers and keywords",
+        "url": "https://docs.python.org/3/reference/lexical_analysis.html#identifiers",
+        "accessedAt": "2026-09-07",
+        "supports": "Identifier syntax, Unicode support and reserved keywords are separate from naming style."
+      }
     ]
+  },
+  {
+    "slug": "find-and-remove-hidden-unicode-characters",
+    "status": "draft",
+    "reviewed": false,
+    "title": "Find and remove hidden Unicode characters in pasted text",
+    "description": "Diagnose invisible characters in pasted text, clean a limited set with Text Cleaner, and preserve meaningful joiners, accents and emoji.",
+    "answer": "Keep the original text, identify the suspect character with a code-point-aware editor, and clean only what you intend to change. FlipMyCase Text Cleaner replaces U+00A0 with a regular space and removes U+200B, U+200C, U+200D and U+FEFF when Normalize whitespace characters is enabled. That option is on by default, but removing joiners can change legitimate writing and emoji.",
+    "reviewNote": "Draft prepared with AI assistance for Wave 3, 2026-10-25. Tool behavior checked against components/tools/text-cleaner.tsx and unicode-lookup.tsx source. NOT yet reviewed; example dispatcher does not cover text-cleaner yet; do not publish until a maintainer replays the examples and re-checks sources.",
+    "sections": [
+      {
+        "heading": "Which hidden characters can make matching fail?",
+        "paragraphs": [
+          "The Unicode Consortium charts identify U+00A0 as NO-BREAK SPACE and U+200B as ZERO WIDTH SPACE. A non-breaking space can look like an ordinary space while preventing a line break; an exact search for a regular space may miss it. A zero-width space can introduce a break opportunity without a visible gap, so a pasted word can contain an extra character that a literal comparison sees.",
+          "U+200C ZERO WIDTH NON-JOINER and U+200D ZERO WIDTH JOINER affect joining or shaping rather than adding a visible letter. U+FEFF is used as a byte order mark at the start of encoded text; an unexpected retained character can interfere with consumers that do not accept it. U+00AD SOFT HYPHEN marks a discretionary hyphenation opportunity and may become visible at a line break. These are possible explanations for symptoms, not proof that every failed search or parser error comes from Unicode."
+        ]
+      },
+      {
+        "heading": "Confirm the suspect before changing the text",
+        "paragraphs": [
+          "Compare a known-good spelling with the pasted spelling in an editor that can reveal code points. In the illustrative notation hello[U+00A0]world, the brackets label a hidden character rather than text to paste. Replacing that character produces hello world. Likewise, a[U+200B]b becomes ab after removing the zero-width space; the uncleaned version can look identical while failing an exact match.",
+          "FlipMyCase Unicode Lookup is a curated browser of symbols, with a name, code point, HTML entity and CSS content for each listed symbol. It does not inspect pasted text or enumerate hidden characters in a document. Use it as a symbol reference, and use a separate code-point-aware editor to establish what your pasted string actually contains."
+        ]
+      },
+      {
+        "heading": "Clean only the intended characters in Text Cleaner",
+        "paragraphs": [
+          "Open /text-cleaner and paste a copy of the affected text. Turn off the other cleaning options to isolate this change, then enable Normalize whitespace characters. It is enabled by default alongside other whitespace options, so default output may include additional edits. The normalization option replaces U+00A0 with U+0020 SPACE and removes U+200B, U+200C, U+200D and U+FEFF. Review the output before using Copy Cleaned Text.",
+          "This is a fixed replacement list, not a detector for all invisible characters. In particular, it does not remove U+00AD soft hyphens. For an unwanted soft hyphen, use a targeted replacement in an editor after identifying it. Do not enable Remove non-ASCII characters as a general substitute: that option is off by default and deletes everything outside ASCII, including legitimate accented letters, symbols, other scripts and emoji."
+        ]
+      },
+      {
+        "heading": "When should I preserve the original characters?",
+        "paragraphs": [
+          "Keep joiners when they carry meaning. ZWJ and ZWNJ affect legitimate text in many scripts, and ZWJ participates in emoji sequences. Removing a joiner can change letter shaping or split an emoji sequence into separate visible components. Preserve an intentional non-breaking space when the author wants adjacent text to stay together. A character being invisible is not sufficient reason to delete it.",
+          "The Unicode normalization FAQ describes canonical equivalence and normalization forms such as NFC and NFD. Text Cleaner does not call those normalization algorithms: its option name refers to the limited replacements above. It cannot repair every visually identical spelling, confusable letter, encoding error or damaged PDF extraction. For example, non-ASCII removal changes café to caf rather than converting the accented letter to e."
+        ]
+      },
+      {
+        "heading": "Verify the copy where the problem occurred",
+        "paragraphs": [
+          "Compare the input and output character counts shown by Text Cleaner. For the simple examples above, removing U+200B reduces the count by one, while replacing U+00A0 with a regular space keeps the count unchanged. The counts use JavaScript string length, so they count UTF-16 code units rather than user-perceived characters. A count alone cannot establish that text is correct.",
+          "Copy the cleaned result back into the original search field, editor or parser and repeat the operation that failed. Re-paste it into your code-point-aware editor if matching still fails. Word counts may change when separators change, but they can also remain unchanged; this cleaner shows character counts, not a diagnostic word-count comparison. Review visible spelling, shaping and emoji alongside the functional check, and retain the original until the destination behaves as expected."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "conversion": "text-cleaner",
+        "input": "hello world",
+        "output": "hello world"
+      },
+      {
+        "conversion": "text-cleaner",
+        "input": "a​b",
+        "output": "ab"
+      },
+      {
+        "conversion": "text-cleaner",
+        "input": "a‌b‍c﻿d",
+        "output": "abcd"
+      },
+      {
+        "conversion": "text-cleaner",
+        "input": "soft­hyphen",
+        "output": "soft­hyphen"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Unicode Consortium: Character Code Charts",
+        "url": "https://www.unicode.org/charts/",
+        "accessedAt": "2026-10-25",
+        "supports": "Names and code points for U+00A0, U+00AD, U+200B, U+200C, U+200D and U+FEFF; consult the corresponding block charts during editorial review."
+      },
+      {
+        "title": "Unicode Consortium: Normalization FAQ",
+        "url": "https://www.unicode.org/faq/normalization.html",
+        "accessedAt": "2026-10-25",
+        "supports": "Canonical equivalence and Unicode normalization forms; distinct from the product’s fixed character replacements."
+      }
+    ]
+  },
+  {
+    "slug": "fix-invalid-json-before-you-convert-it",
+    "status": "draft",
+    "reviewed": false,
+    "title": "Fix invalid JSON before formatting or converting it",
+    "description": "Find JSON syntax mistakes, interpret parser error locations, verify a repair, and check CSV conversion expectations before trusting the result.",
+    "answer": "Fix the syntax error first, then format and inspect the parsed data. FlipMyCase JSON Formatter uses JSON.parse and shows the parser’s error message for invalid input; it does not produce formatted output until parsing succeeds. CSV input belongs in the CSV-to-JSON converter instead. A successful parse proves syntax acceptance, not that values, types or table structure are correct.",
+    "reviewNote": "Draft prepared with AI assistance for Wave 3, 2026-10-25. Tool behavior checked against components/tools/json-formatter.tsx and components/tools/csv-to-json-converter.tsx source, lib/tool-inventory.ts and public app routes. NOT yet reviewed; example dispatcher does not cover json-formatter yet; do not publish until a maintainer extends the dispatcher, replays the examples and re-checks sources. Existing /json-formatter error-fixing coverage overlaps this draft; resolve duplication before publication.",
+    "sections": [
+      {
+        "heading": "Repair five common syntax failures",
+        "paragraphs": [
+          "RFC 8259 defines JSON strings with double quotes and object member names as strings. Remove a trailing comma: {\"count\":1,} becomes {\"count\":1}. Replace single-quoted strings deliberately: {\"mode\":'fast'} becomes {\"mode\":\"fast\"}. Quote an unquoted key: {count:1} becomes {\"count\":1}. These are tiny illustrative repairs; do not replace quotes throughout arbitrary content without inspecting the string values.",
+          "JSON has no comment syntax: {\"count\":1/* note */} becomes {\"count\":1} when that comment is removed. Match each opening delimiter with its proper closer: {\"items\":[1,2} becomes {\"items\":[1,2]}. These five checks cover frequent failure patterns, but missing commas, invalid escapes, truncated downloads and malformed numbers can also prevent parsing. Keep a copy of the input so that a repair does not silently discard information."
+        ]
+      },
+      {
+        "heading": "Read the error location as a clue",
+        "paragraphs": [
+          "The formatter displays “✗ Invalid JSON”, optionally followed by “(near line N)”, then a colon and the actual parser error message. It extracts a numeric position only when the message contains position followed by digits, then counts newline characters before that offset to estimate the line. Browser error wording varies, so the tool cannot always add a line number. It does not supply its own universal caret location or explanation of the intended data.",
+          "Inspect the reported token and the text immediately before it. The parser often stops at the token after the mistake: in {\"a\":1 \"b\":2}, the second key follows a missing comma. A complaint at a closing bracket may instead follow an extra comma or an unclosed string earlier in the input. Correct one fault, parse again, and use the next message as the next clue; one message does not enumerate all defects."
+        ]
+      },
+      {
+        "heading": "Fix, parse, then format on FlipMyCase",
+        "paragraphs": [
+          "Open /json-formatter and paste the snippet. Make the smallest justified repair in the input. Once it parses, the formatter generates output with JSON.stringify; the default indentation is two spaces, with four-space and tab alternatives. Format replaces the input with the formatted result only when it is valid. Copy Formatted copies the displayed formatted representation; Copy Minified copies the compact JSON.stringify result.",
+          "The Fix JSON action tries regex replacements for comments, single quotes, trailing commas and certain unquoted keys. If its result parses, it replaces the input and reports “JSON fixed and formatted!”; otherwise it reports “Could not auto-fix — check syntax manually”. Those replacements are heuristics, not a syntax-aware repair engine: comment-like text inside a URL string or an apostrophe inside a value can be damaged. Prefer a targeted manual repair and compare values with the original even when the action reports success."
+        ]
+      },
+      {
+        "heading": "Convert only after checking the input shape",
+        "paragraphs": [
+          "For CSV, use /csv-to-json in CSV to JSON mode. By default, it auto-detects a delimiter from the first nonblank line, treats the first row as headers, and pretty-prints an array of objects with two-space indentation. Values remain strings: the illustrative CSV count followed by a newline and 2 produces [{\"count\":\"2\"}], not a numeric count. Disable First Row as Headers for arrays of fields. Choose the delimiter explicitly if auto-detection misreads punctuation inside quoted text.",
+          "This CSV parser splits into lines before parsing fields, so quoted fields containing line breaks are not handled as one record. With headers enabled, missing fields become empty strings, extra fields beyond the headers are omitted, and duplicate headers can overwrite values. The same page has a JSON to CSV mode that requires a non-empty array and branches on the first item’s shape. Use consistent flat objects or arrays and inspect the columns; nested objects are stringified as ordinary JavaScript values rather than recursively flattened in that mode. Valid JSON alone does not guarantee a useful table."
+        ]
+      },
+      {
+        "heading": "Check meaning after syntax succeeds",
+        "paragraphs": [
+          "A formatter accepts grammar, not business rules. {\"count\":\"2\"} and {\"count\":2} both parse, but a consumer may require one particular type. Check required fields, ranges, units, identifiers and the expected top-level shape against the receiving system. Formatting also reserializes parsed values; do not assume it preserves original whitespace, numeric spelling or every property occurrence.",
+          "RFC 8259 recommends unique object names and discusses interoperability limits for numbers. JSON.parse can accept duplicate keys while retaining only the last value, and JavaScript numbers cannot represent every large integer exactly. A green validation status does not flag these semantic losses. Compare important values with the source before copying, downloading or converting the result, and use a consumer-specific validator when the receiving application has a schema."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "conversion": "json-formatter",
+        "input": "{\"count\":2,\"ready\":true}",
+        "output": "{\n  \"count\": 2,\n  \"ready\": true\n}"
+      },
+      {
+        "conversion": "json-formatter",
+        "input": "[1,{\"label\":\"sample\"}]",
+        "output": "[\n  1,\n  {\n    \"label\": \"sample\"\n  }\n]"
+      }
+    ],
+    "sources": [
+      {
+        "title": "RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format",
+        "url": "https://www.rfc-editor.org/rfc/rfc8259",
+        "accessedAt": "2026-10-25",
+        "supports": "JSON grammar, double-quoted strings and member names, object-name uniqueness recommendations and numeric interoperability limits. Product behavior is supported by the source files named in reviewNote."
+      }
+    ]
+  },
+  {
+    "slug": "diagnose-double-encoded-url-values",
+    "status": "draft",
+    "reviewed": false,
+    "title": "Diagnose double-encoded URL values without changing their meaning",
+    "description": "Trace percent-encoded values one layer at a time, distinguish literal plus signs from spaces, and identify decoding errors with reproducible examples.",
+    "answer": "Preserve the original value and decode one known encoding layer at a time. In FlipMyCase String Encoder, choose URL Encode and Decode: hello%2520world becomes hello%20world, then a second pass becomes hello world. That trace shows two possible layers; it does not prove the sender intended a space. Confirm the receiving application’s expected value before changing a request.",
+    "reviewNote": "Draft prepared with AI assistance for Wave 4, 2026-10-25. Tool behavior checked against components/tools/string-encoder.tsx, app/string-encoder/page.tsx and the public-page duplication search. NOT yet reviewed; example dispatcher does not cover string-encoder yet; do not publish until a maintainer extends the dispatcher, replays the examples and re-checks sources. Sources were not fetched; accessedAt is the runbook-required preparation date, not a verified access date. Product observations below come from repository code; standards attribution remains pending source review. Attributed to FlipMyCase.",
+    "sections": [
+      {
+        "heading": "Start with the value at one boundary",
+        "paragraphs": [
+          "Copy the original failing value into a local note before editing it. Record whether it came from a query value, a complete address or an already-decoded application field. Those locations can contain different representations of the same intended text. Diagnose a single synthetic value first rather than pasting a live request containing credentials.",
+          "Open /string-encoder, select URL Encode, then select Decode. The tool starts in Base64 and Encode, so both selections matter. Its URL decoder calls decodeURIComponent on the trimmed input. The structured examples all use URL Encode with Decode, with each example treated as a separate input rather than an instruction to decode indefinitely."
+        ]
+      },
+      {
+        "heading": "Trace a suspected extra encoding pass",
+        "paragraphs": [
+          "With URL Encode and Encode selected, hello world becomes hello%20world. Encoding that result again produces hello%2520world because the percent sign itself is encoded. With Decode selected, hello%2520world becomes hello%20world after one pass, and hello%20world becomes hello world after another. Keep the intermediate value so the change is inspectable.",
+          "A remaining percent sequence is a clue, not an instruction to keep decoding. The sender may have intended the literal text hello%20world. Compare each intermediate value with the receiving field’s specification and a known-good request. The tool cannot determine how many transformations another application has already performed."
+        ]
+      },
+      {
+        "heading": "Keep delimiters inside the intended value",
+        "paragraphs": [
+          "For an isolated value, the URL Encode option uses encodeURIComponent; its Decode direction uses decodeURIComponent. In the examples, decoding a%26b%3Dc produces a&b=c. Treat that result as the value you are inspecting. Pasting it unexamined into a larger query can change how another system separates fields.",
+          "URL Encode (full) uses encodeURI and decodeURI instead. The existing tool page already compares those modes; this workflow uses the component mode consistently so the intermediate comparisons are reproducible. Do not switch modes halfway through a trace and assume the outputs represent the same operation."
+        ]
+      },
+      {
+        "heading": "Check plus signs and malformed input separately",
+        "paragraphs": [
+          "The URL Encode decoder leaves a+b as a+b; it does not turn a literal plus sign into a space. If the receiving application uses a convention that interprets plus signs differently, verify that convention there before replacing them. A successful local decode does not establish the destination’s parsing rules.",
+          "A lone percent sign produces [Error: invalid URL encoding]. The component catches a decoding exception and returns that fixed string, rather than repairing the input or reporting an exact fault location. Check whether the original value was truncated or contained a literal percent sign. Preserve the input and request context instead of guessing missing characters."
+        ]
+      },
+      {
+        "heading": "Verify the destination and document the boundary",
+        "paragraphs": [
+          "Repeat the operation in the receiving application using a synthetic test value with a known expected result. Record the original, each intermediate decode and the accepted value. If the application encodes automatically, check whether supplying an already-encoded value caused the extra pass. This is an editorial debugging procedure, not a capability of the encoder to inspect remote requests.",
+          "The decoder trims leading and trailing whitespace before processing; this can hide a separate input difference. Compare the original string as well as the decoded result. The RFC 3986 reference below is queued for primary-source review of percent-encoding and reserved delimiters; no external source was opened for this draft, and local replay proves only the repository implementation’s outputs."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "conversion": "string-encoder",
+        "input": "hello%2520world",
+        "output": "hello%20world"
+      },
+      {
+        "conversion": "string-encoder",
+        "input": "hello%20world",
+        "output": "hello world"
+      },
+      {
+        "conversion": "string-encoder",
+        "input": "a%26b%3Dc",
+        "output": "a&b=c"
+      },
+      {
+        "conversion": "string-encoder",
+        "input": "a+b",
+        "output": "a+b"
+      },
+      {
+        "conversion": "string-encoder",
+        "input": "%",
+        "output": "[Error: invalid URL encoding]"
+      }
+    ],
+    "sources": [
+      {
+        "title": "RFC 3986: Uniform Resource Identifier (URI): Generic Syntax",
+        "url": "https://www.rfc-editor.org/rfc/rfc3986",
+        "accessedAt": "2026-10-25",
+        "supports": "Primary standard queued for review of percent-encoding and reserved delimiters. Not fetched in this offline wave; the URL and topic are recorded in RUNBOOK-WAVE4.md. Exact decode behavior and examples are supported by components/tools/string-encoder.tsx, not a claimed standards review."
+      }
+    ]
+  },
+  {
+    "slug": "check-generated-slugs-for-collisions-before-import",
+    "status": "draft",
+    "reviewed": false,
+    "title": "Check generated slugs for collisions before importing titles",
+    "description": "Find different titles that collapse to the same slug, inspect empty results and truncation, and plan a manual collision check before a CMS import.",
+    "answer": "Generate every candidate with the same settings, retain its original title, and group the results by exact slug before importing them. FlipMyCase can return the same slug for different inputs: café and cafe both become cafe, while A+B and AB both become ab. The generator formats one input; it does not check your CMS for an existing route or reserve a unique name.",
+    "reviewNote": "Draft prepared with AI assistance for Wave 4, 2026-10-25. Tool behavior checked against components/tools/slug-generator.tsx, app/slug-generator/page.tsx, app/learn/page.tsx and the public-page duplication search. NOT yet reviewed; example dispatcher does not cover slug-generator yet; do not publish until a maintainer extends the dispatcher, replays the examples and re-checks sources. Sources were not fetched; accessedAt is the runbook-required preparation date, not a verified access date. Product observations below come from repository code; standards attribution remains pending source review. Attributed to FlipMyCase.",
+    "sections": [
+      {
+        "heading": "Build a title-to-slug comparison before import",
+        "paragraphs": [
+          "Keep a table containing the original title, proposed slug and the destination’s existing route, if any. Generate one title at a time on /slug-generator and copy each result into that table. Compare the proposed outputs with one another and with the destination’s existing paths. The component offers a single input and output; this table is a manual workflow, not a bulk-import feature.",
+          "Use URL Slug consistently: its separator is a hyphen, lowercase is enabled and its maximum length is 80. All structured examples use that preset. A collision means two inputs yield the same proposed path segment; a clean-looking preview alone cannot show whether that path is already in use."
+        ]
+      },
+      {
+        "heading": "Find collisions introduced by cleanup",
+        "paragraphs": [
+          "The generator first applies NFD normalization, removes marks in U+0300 through U+036F, deletes characters outside its word/whitespace/hyphen filter, and then collapses whitespace, underscores and hyphens into the chosen separator. It trims that separator from the ends and applies casing. These are formatting rules; they do not preserve a reversible copy of the title.",
+          "Under URL Slug, café and cafe both become cafe. A+B and AB both become ab because the plus sign is deleted rather than replaced with a word boundary. Group exact output strings in your comparison table and retain both originals when a group has more than one member. Do not infer that the underlying records are duplicates just because their proposed slugs match."
+        ]
+      },
+      {
+        "heading": "Flag empty output instead of inventing a route",
+        "paragraphs": [
+          "The input 中文 produces an empty string under the same preset. This implementation filters characters; it does not translate every writing system or transliterate every letter to an ASCII spelling. An empty result needs an explicit editorial decision in the destination system rather than an automatic import as a usable route.",
+          "The page’s accented-character examples demonstrate a supported case, not a guarantee for all scripts. Keep the original title alongside the proposed spelling and have a maintainer choose a meaningful route when information disappears. This check also helps distinguish legitimate alternate spellings from unrelated records that happen to collapse to the same output."
+        ]
+      },
+      {
+        "heading": "Repeat the collision check after length changes",
+        "paragraphs": [
+          "Truncation happens after cleanup and casing. If the generated string exceeds maxLength, the helper takes the prefix of that length. With a nonempty separator it then removes the final partial segment only when the last separator lies beyond 60 percent of maxLength. This conditional rule is why a length setting does not guarantee a whole-word ending.",
+          "For a separate reproducible length check, choose Custom with separator - and Max Length 12: alpha beta gamma becomes alpha-beta. That example uses different settings from the structured table and must be checked separately. Re-group all outputs whenever a maximum length or separator changes; distinct full strings can lose their distinguishing endings when shortened."
+        ]
+      },
+      {
+        "heading": "Resolve collisions in the destination before saving",
+        "paragraphs": [
+          "Choose distinct spellings deliberately and check them against existing paths using the CMS or route inventory that will own the records. Re-run the comparison after editing a title or slug. The FlipMyCase helper receives only text and options; it has no existing-route argument, uniqueness check or reservation step. The preview cannot authorize overwriting another record.",
+          "This is an editorial import procedure rather than a search-ranking claim or a universal URL validator. The RFC 3986 reference below is queued for review of URI path syntax; it does not supply this product’s cleanup or collision policy. No external source was opened in this wave, and a maintainer must verify the source and the destination’s routing constraints before publication or import."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "conversion": "slug-generator",
+        "input": "café",
+        "output": "cafe"
+      },
+      {
+        "conversion": "slug-generator",
+        "input": "cafe",
+        "output": "cafe"
+      },
+      {
+        "conversion": "slug-generator",
+        "input": "A+B",
+        "output": "ab"
+      },
+      {
+        "conversion": "slug-generator",
+        "input": "AB",
+        "output": "ab"
+      },
+      {
+        "conversion": "slug-generator",
+        "input": "中文",
+        "output": ""
+      }
+    ],
+    "sources": [
+      {
+        "title": "RFC 3986: Uniform Resource Identifier (URI): Generic Syntax",
+        "url": "https://www.rfc-editor.org/rfc/rfc3986",
+        "accessedAt": "2026-10-25",
+        "supports": "Primary standard queued for review of URI path syntax only, not a uniqueness or transliteration policy. Not fetched in this offline wave; the URL and topic are recorded in RUNBOOK-WAVE4.md. Product cleanup, length rules and collisions are supported by components/tools/slug-generator.tsx."
+      }
+    ]
+  },
+  {
+    "answer": "To capitalize your title, capitalize the first word and every major word (nouns, verbs, adjectives, adverbs and pronouns) and leave short articles, conjunctions and prepositions lowercase: 'the lord of the rings' becomes 'The Lord of the Rings'. FlipMyCase applies that rule with a fixed minor-word list, shown with tested examples below. It is a headline heuristic, not a full AP or Chicago implementation, so check names and acronyms after converting.",
+    "description": "Capitalize my title the right way: the title case rules for major and minor words, where the style guides disagree, and tested examples from a working converter.",
+    "examples": [
+      {
+        "conversion": "title-case",
+        "input": "the lord of the rings",
+        "output": "The Lord of the Rings"
+      },
+      {
+        "conversion": "title-case",
+        "input": "how to write a headline that converts",
+        "output": "How to Write a Headline That Converts"
+      },
+      {
+        "conversion": "title-case",
+        "input": "the best is yet to come",
+        "output": "The Best is yet to Come"
+      },
+      {
+        "conversion": "title-case",
+        "input": "learning to code in python",
+        "output": "Learning to Code in Python"
+      },
+      {
+        "conversion": "title-case",
+        "input": "what to do when the wifi goes down",
+        "output": "What to Do When the Wifi Goes Down"
+      },
+      {
+        "conversion": "sentence-case",
+        "input": "the lord of the rings",
+        "output": "The lord of the rings"
+      }
+    ],
+    "publishedAt": "2026-12-04",
+    "reviewNote": "Prepared with AI assistance. The rules described were read from the shipped converter source (lib/conversions.ts) on 2026-12-04, and every example was produced by the converter functions themselves; the repo regression tests replay each example at build time. Style guide claims were checked against the Blue Book, Grammarly and APA pages listed below. This review does not validate every style guide or every language.",
+    "reviewed": true,
+    "reviewedAt": "2026-12-04",
+    "sections": [
+      {
+        "heading": "What does it mean to capitalize my title?",
+        "paragraphs": [
+          "Capitalizing a title means rewriting it in title case: the first word and every major word start with a capital letter, while minor words stay lowercase. Title case is the style used for most book titles, article headlines, video titles and song names in English publishing.",
+          "Title case is not the same as typing in all caps, which is uppercase, and it is not sentence case, which capitalizes only the first word of a sentence and proper nouns. The same headline shows the difference: title case gives 'How to Write a Headline That Converts', while sentence case gives 'How to write a headline that converts'."
+        ]
+      },
+      {
+        "heading": "The rules this converter applies, exactly",
+        "paragraphs": [
+          "Method, in the order the converter runs it. First, the whole title is lowercased, so capitals you typed are not preserved. Second, the first word is always capitalized. Third, every later word is capitalized unless it appears on a fixed minor-word list.",
+          "The minor-word list is: a, an, the, and, but, or, nor, for, yet, so, in, on, at, to, by, of, up, as, is, it. A word on that list stays lowercase everywhere except at the start of the title. That is the complete rule: the converter uses no dictionary, no name list and no grammar parser, which is why its behavior is predictable and why the limits in the next section exist."
+        ]
+      },
+      {
+        "heading": "Where AP and Chicago would change the result",
+        "paragraphs": [
+          "The obvious objection is that the major style guides do not all draw the major and minor line where this converter draws it. APA counts verbs, including linking verbs such as 'is', and pronouns such as 'it' as major words, and counts every word of four letters or more as major. AP and Chicago also capitalize the last word of a title even when it is a minor word. This converter keeps 'is' and 'yet' lowercase in the middle of a title, so 'the best is yet to come' becomes 'The Best is yet to Come', where a guide-checked title would usually read 'The Best Is Yet to Come'.",
+          "Names and acronyms need the same caution. Because the converter lowercases first, NASA becomes 'Nasa' and Wi-Fi becomes 'Wifi'. For a draft, a blog headline or a video title, the output is normally ready as-is. For anything that will be published under a named style guide, treat the output as a fast first pass and check names, acronyms and the last word against that guide before you ship it."
+        ]
+      },
+      {
+        "heading": "Title case or sentence case: how to choose",
+        "paragraphs": [
+          "Choose title case for book titles, article and video headlines, and presentation titles, where readers expect the formal look and where each content word should stand out. It is the best fit when no house style says otherwise.",
+          "Choose sentence case instead for APA reference list entries, where sentence case is required, and for documentation headings and app interfaces that follow a down style. Title case is not for code identifiers: variable and file names follow camelCase, snake_case or kebab-case conventions instead, which the identifier conversion article on this site covers with tested examples. Neither style is a substitute for a required style guide in academic or legal publishing; convert first, then check."
+        ]
+      },
+      {
+        "heading": "How to capitalize your title with FlipMyCase",
+        "paragraphs": [
+          "Step one: paste or type your title into the case converter on the FlipMyCase home page. Step two: read the Title Case card in the results; every format is computed at once, so you can compare Title Case and Sentence case side by side before choosing. Step three: fix any name, acronym or brand spelling the converter flattened, such as 'Nasa' back to 'NASA'. Step four: copy the card and paste the title where it belongs. The conversion runs in your browser; the text is not uploaded."
+        ]
+      },
+      {
+        "heading": "Why did the converter leave a word lowercase in my title?",
+        "paragraphs": [
+          "Because the word is on the minor-word list and is not the first word of the title. That is deliberate, not a bug: 'of' and 'the' stay lowercase inside 'The Lord of the Rings' for the same reason. If the word is the last word of your title, or your style guide treats it as a major word (verbs such as 'is' are the common case), capitalize that one word by hand after copying. The converter will not object, and the rest of the title stays correct."
+        ]
+      }
+    ],
+    "slug": "capitalize-my-title",
+    "sources": [
+      {
+        "accessedAt": "2026-12-04",
+        "supports": "Which words the standard title rules capitalize, including first and last words, nouns and verbs, and which short articles, conjunctions and prepositions stay lowercase.",
+        "title": "Capitalizing Titles, The Blue Book of Grammar and Punctuation",
+        "url": "https://www.grammarbook.com/blog/capitalization/capitalizing-titles/"
+      },
+      {
+        "accessedAt": "2026-12-04",
+        "supports": "Title capitalization rules vary between style guides, including AP and Chicago, while guides broadly agree on capitalizing major words.",
+        "title": "Capitalization in Titles: Rules and Examples, Grammarly",
+        "url": "https://www.grammarly.com/blog/punctuation-capitalization/capitalization-in-titles/"
+      },
+      {
+        "accessedAt": "2026-12-04",
+        "supports": "APA's definition of major words in title case: nouns, verbs including linking verbs, adjectives, adverbs, pronouns, and all words of four letters or more.",
+        "title": "Sentence case capitalization, APA Style",
+        "url": "https://apastyle.apa.org/style-grammar-guidelines/capitalization/sentence-case"
+      }
+    ],
+    "status": "published",
+    "title": "Capitalize My Title: Title Case Rules and Tested Examples"
+  },
+  {
+    "answer": "A sentence case converter lowercases your text, then capitalizes the first letter of the text and the first letter after each period, exclamation point or question mark. Pasting 'HOW TO RESET YOUR PASSWORD. FOLLOW THESE STEPS CAREFULLY.' gives 'How to reset your password. Follow these steps carefully.' FlipMyCase runs this rule in your browser and uploads nothing. It does not preserve acronyms or names, so check words like Q3 and Friday in the result.",
+    "description": "A sentence case converter capitalizes the first letter of each sentence and lowercases the rest. How the FlipMyCase converter works, tested examples, and its limits.",
+    "examples": [
+      {
+        "conversion": "sentence-case",
+        "input": "HOW TO RESET YOUR PASSWORD. FOLLOW THESE STEPS CAREFULLY.",
+        "output": "How to reset your password. Follow these steps carefully."
+      },
+      {
+        "conversion": "sentence-case",
+        "input": "the meeting is on friday. bring the Q3 report with you.",
+        "output": "The meeting is on friday. Bring the q3 report with you."
+      },
+      {
+        "conversion": "sentence-case",
+        "input": "WELCOME TO OUR STORE! WE ARE OPEN ON SUNDAYS. PLEASE COME IN.",
+        "output": "Welcome to our store! We are open on sundays. Please come in."
+      },
+      {
+        "conversion": "sentence-case",
+        "input": "i forgot my keys. can you help me find them?",
+        "output": "I forgot my keys. Can you help me find them?"
+      },
+      {
+        "conversion": "sentence-case",
+        "input": "the report was sent by dr. smith on tuesday.",
+        "output": "The report was sent by dr. Smith on tuesday."
+      }
+    ],
+    "publishedAt": "2026-12-04",
+    "reviewNote": "Prepared with AI assistance. The behavior described was read from the shipped converter source (lib/conversions.ts) on 2026-12-04, and every example was produced by the converter function itself; the repo regression tests replay each example at build time. The definition and APA usage were checked against the APA Style page listed below. This review does not cover languages other than English.",
+    "reviewed": true,
+    "reviewedAt": "2026-12-04",
+    "sections": [
+      {
+        "heading": "What is sentence case?",
+        "paragraphs": [
+          "Sentence case is the capitalization of ordinary English sentences: the first word of a sentence is capitalized, proper nouns are capitalized, and everything else is lowercase. A sentence case converter applies the mechanical part of that style to text you already have, so you do not retype it.",
+          "Sentence case is not title case, which capitalizes every major word in a headline. APA Style uses sentence case for the titles of works in reference list entries, and many documentation and interface styles use it for headings because it reads like normal text. What a converter cannot supply is the proper-noun judgment, which is the limit covered below."
+        ]
+      },
+      {
+        "heading": "How this sentence case converter works",
+        "paragraphs": [
+          "Method, in the order the converter runs it. First, leading and trailing whitespace is trimmed. Second, every letter is lowercased. Third, the first letter of the text is capitalized, and so is the first letter after each period, exclamation point or question mark that is followed by whitespace, where a space or a new line both count as whitespace.",
+          "Two consequences follow from that rule and both are visible in the tested examples. A decimal point is safe, because in '3.5' no whitespace follows the point, so nothing after it is capitalized. And the rule is the whole implementation: there is no dictionary, no name list and no acronym detection, so the converter never guesses which words are names."
+        ]
+      },
+      {
+        "heading": "What the converter cannot know: names, acronyms and abbreviations",
+        "paragraphs": [
+          "Some competing converters keep a word list so NASA and iPhone survive conversion. This one does not, and its output shows it: 'bring the Q3 report' becomes 'bring the q3 report', and 'WE ARE OPEN ON SUNDAYS' becomes 'We are open on sundays', because Friday, Sundays and Q3 are capitalized in English for reasons a case rule cannot see.",
+          "Abbreviations cut the other way. A period inside an abbreviation looks like the end of a sentence, so 'the report was sent by dr. smith on tuesday' becomes 'The report was sent by dr. Smith on tuesday': the name after 'dr.' is capitalized by accident, while Tuesday loses its capital. The practical fix is a ten-second scan after converting: restore the capitals on names, days, months and acronyms, and check any word that follows an abbreviation period."
+        ]
+      },
+      {
+        "heading": "When sentence case is the right choice, and when it is not",
+        "paragraphs": [
+          "Sentence case is best for cleaning text that arrives in all caps from PDFs, spreadsheets and older systems, for APA reference list titles where the style is required, and for headings in documentation and interfaces that follow a down style. In those jobs the input is mostly ordinary words, so the simple rule is enough.",
+          "It is not the right final step for book and article headlines that call for title case, and it is not a proofreader: text dense with names, places and acronyms still needs the scan described above. If your text is mostly names and codes, converting to lowercase and capitalizing by hand may be faster than fixing a conversion."
+        ]
+      },
+      {
+        "heading": "How to convert text to sentence case",
+        "paragraphs": [
+          "Step one: paste your text into the case converter on the FlipMyCase home page. Step two: copy the Sentence case card; all sixteen formats are computed at once, so you can compare the lowercase and Title Case outputs before deciding. Step three: scan the result for names, acronyms, days and months and restore their capitals. Step four: paste the result where it belongs. The conversion runs in your browser; the text is not uploaded or stored."
+        ]
+      },
+      {
+        "heading": "Does sentence case capitalize the word I?",
+        "paragraphs": [
+          "In correct English, yes: the pronoun I is always capitalized. This converter capitalizes it only where its rule fires, at the start of the text or after sentence punctuation. 'i forgot my keys. can you help me find them?' becomes 'I forgot my keys. Can you help me find them?', which is fully correct. A standalone 'i' in the middle of a sentence stays lowercase, so if your text uses 'i' mid-sentence, fix those instances in the same scan that restores names and acronyms."
+        ]
+      }
+    ],
+    "slug": "sentence-case-converter",
+    "sources": [
+      {
+        "accessedAt": "2026-12-04",
+        "supports": "The definition of sentence case (capitalize the first word and proper nouns, lowercase the rest) and its required use for titles in APA reference list entries.",
+        "title": "Sentence case capitalization, APA Style",
+        "url": "https://apastyle.apa.org/style-grammar-guidelines/capitalization/sentence-case"
+      },
+      {
+        "accessedAt": "2026-12-04",
+        "supports": "Sentence case capitalizes the first word of the sentence along with all proper nouns, and journal names keep title case while article titles use sentence case.",
+        "title": "What is sentence case? APA Citation Style, Thompson Rivers University Library",
+        "url": "https://libguides.tru.ca/c.php?g=194005&p=1418565"
+      }
+    ],
+    "status": "published",
+    "title": "Sentence Case Converter: How It Works, Tested Examples and Limits"
+  },
+  {
+    "answer": "A SpongeBob text generator, also called a mocking text generator, rewrites a sentence in a jagged mix of upper and lower case so it reads in a sarcastic, imitating voice: 'this is a great idea' becomes 'ThiS iS A GrEAT idEa'. The style comes from the Mocking SpongeBob meme that spread in May 2017. FlipMyCase builds the pattern with a fixed formula instead of true randomness, so the same sentence gives the same result every time.",
+    "description": "A SpongeBob text generator rewrites your words in mixed upper and lower case for a mocking tone. How the pattern works, why ours repeats exactly, and tested examples.",
+    "examples": [
+      {
+        "conversion": "spongebob",
+        "input": "i really love this website",
+        "output": "I reAlLY LoVE ThiS wEBsitE"
+      },
+      {
+        "conversion": "spongebob",
+        "input": "this is a great idea",
+        "output": "ThiS iS A GrEAT idEa"
+      },
+      {
+        "conversion": "alternating",
+        "input": "this is a great idea",
+        "output": "tHiS iS a GrEaT iDeA"
+      },
+      {
+        "conversion": "inverse",
+        "input": "This Is Fine",
+        "output": "tHIS iS fINE"
+      }
+    ],
+    "publishedAt": "2026-12-04",
+    "reviewNote": "Prepared with AI assistance. The pattern behavior was read from the shipped converter source (lib/conversions.ts) on 2026-12-04, every example was produced by the converter functions themselves, and the repeatability claim was checked by converting the same input twice with identical results; the repo regression tests replay each example at build time. Meme history was checked against Know Your Meme, listed below.",
+    "reviewed": true,
+    "reviewedAt": "2026-12-04",
+    "sections": [
+      {
+        "heading": "What is SpongeBob text?",
+        "paragraphs": [
+          "SpongeBob text is a sentence rewritten with its letters in an irregular mix of uppercase and lowercase, used to quote someone in a mocking, sing-song tone. People also call it mocking text, mocking case or spongemock. The casing does the acting: readers hear the line in a jeering voice without any other formatting.",
+          "It is not a font and not an image. The output is ordinary letters, so it pastes into any post, chat or comment box and survives platforms that strip custom fonts. It is also not the lettering from the show's title cards; the name comes from the meme, not from the cartoon's artwork."
+        ]
+      },
+      {
+        "heading": "Where mocking text comes from",
+        "paragraphs": [
+          "The image behind the meme is a frame from the SpongeBob SquarePants episode 'Little Yellow Book', first aired on November 25, 2012, in which SpongeBob acts like a chicken when he sees plaid. Know Your Meme records the first meme use of the frame on May 4, 2017, and a call-and-response post the next day paired the image with a reply typed in alternating upper and lower case. That pairing fixed the format: the picture supplied the expression, and the jagged capitals supplied the voice.",
+          "The text convention outlived the picture. A line typed in mocking case now reads as sarcasm on its own, which is why generators for it exist at all: nobody wants to hold and release the shift key on alternate letters for a whole sentence."
+        ]
+      },
+      {
+        "heading": "How this generator builds the pattern",
+        "paragraphs": [
+          "Method: the converter walks the text one character at a time. For each letter it derives a pseudo-random value from that letter's position, using a fixed seeded formula, and uppercases or lowercases the letter according to the value. Spaces, digits and punctuation pass through unchanged, so only letters carry the zigzag.",
+          "Because the formula is fixed, the output is repeatable: convert 'i really love this website' today and again next week and you get 'I reAlLY LoVE ThiS wEBsitE' both times, which the tested examples below demonstrate. The classic implementations, such as the widely copied Python version, roll a fresh random choice for every letter, so their output is different on every run. Repeatability is best when you quote the same line in several places and want it identical everywhere. If you want a new scramble each time instead, use the Random case card on the same converter; it is built for exactly that."
+        ]
+      },
+      {
+        "heading": "SpongeBob, alternating, toggle or inverse: which one do you want?",
+        "paragraphs": [
+          "SpongeBob case is best for the meme look itself: an irregular scramble that reads as unhinged rather than patterned. Alternating case, and toggle case, which produces the same strict zigzag starting on a lowercase letter, are best for the classic caption look: 'this is a great idea' becomes 'tHiS iS a GrEaT iDeA', neat enough to read at a glance.",
+          "Inverse case is best when the text already has capitals to flip: 'This Is Fine' becomes 'tHIS iS fINE', which suits quoting a headline back at someone. None of the four is for long text, instructions or anything formal; the joke depends on the reader recognizing a short quoted line."
+        ]
+      },
+      {
+        "heading": "How to make mocking text",
+        "paragraphs": [
+          "Step one: type or paste the line into the case converter on the FlipMyCase home page, or open the dedicated SpongeBob case converter page. Step two: find the SpongeBob card among the results; the alternating, toggle, inverse and random versions are computed at the same time if you want to compare. Step three: copy the card and paste it into your post, reply or chat. The conversion runs in your browser; nothing is uploaded."
+        ]
+      },
+      {
+        "heading": "Readability: keep mocking text short",
+        "paragraphs": [
+          "Jagged case is slow to read, and screen readers may read it in a flat voice or spell parts of it out, so the sarcasm can be lost or the text can become hard work for exactly the readers you want to reach. Keep it to one short quoted line, and never use it for instructions, warnings, or posts that need to work for everyone. Used briefly, it is a tone marker; used for a paragraph, it is just hard to read."
+        ]
+      }
+    ],
+    "slug": "spongebob-text-generator",
+    "sources": [
+      {
+        "accessedAt": "2026-12-04",
+        "supports": "The meme's image source episode and air date, its first use in May 2017, and the alternating upper and lower case caption format that defines it.",
+        "title": "Mocking SpongeBob, Know Your Meme",
+        "url": "https://knowyourmeme.com/memes/mocking-spongebob?ref=404media.co"
+      },
+      {
+        "accessedAt": "2026-12-04",
+        "supports": "The classic implementation approach: a random upper or lower choice for each letter, so the output changes on every run.",
+        "title": "SpongeBob Mocking Text Generator in Python, GeeksforGeeks",
+        "url": "https://www.geeksforgeeks.org/python/spongebob-mocking-text-generator-python/"
+      }
+    ],
+    "status": "published",
+    "title": "SpongeBob Text Generator: How Mocking Text Works"
   }
 ]
