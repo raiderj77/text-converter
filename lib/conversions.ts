@@ -143,6 +143,10 @@ export function toDotCase(input: string): string {
   return identifierWords(input).join(".").toLowerCase();
 }
 
+export function toPathCase(input: string): string {
+  return identifierWords(input).join("/").toLowerCase();
+}
+
 export function toConstantCase(input: string): string {
   return identifierWords(input).join("_").toUpperCase();
 }
@@ -229,6 +233,13 @@ export const conversions: Conversion[] = [
     fn: toDotCase,
     category: "developer",
     description: "All lowercase with dots between words.",
+  },
+  {
+    id: "path-case",
+    label: "path/case",
+    fn: toPathCase,
+    category: "developer",
+    description: "All lowercase with slashes between words.",
   },
   {
     id: "alternating",
